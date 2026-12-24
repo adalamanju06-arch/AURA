@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# AURA local data and tooling
+node_modules/
+data/
+backups/
+.playwright-cli/
+output/
+.uv-cache/
+.env.*
+!.env.example
