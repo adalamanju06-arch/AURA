@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build:hybrid": "vite build --mode hybrid --outDir web-release",
     "build": "vite build"
   },
   "dependencies": {

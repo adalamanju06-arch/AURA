@@ -32,6 +32,7 @@ import '@fontsource-variable/inter'
 import './style.css'
 import { AgentIcon, Network } from './Network'
 import { samples } from './demo'
+import { Connection, SignOut, disconnect, hybrid, request } from './connection'
 
 const pages = {
   Dashboard: LayoutDashboard,
@@ -61,7 +62,7 @@ const ago = (t) => {
         : Math.floor(minutes / 1440) + 'd ago'
 }
 async function api(path, body, method) {
-  const r = await fetch('/api/' + path, {
+  const r = await request(path, {
     method: method || (body ? 'POST' : 'GET'),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -448,6 +449,19 @@ function Verification({ review }) {
 }
 
 function TaskDetail({ task: t, mutate, rerun, saved }) {
+  async function downloadSlides() {
+    try {
+      const r = await request('tasks/' + t.id + '/slides')
+      if (!r.ok) throw Error('Could not download this presentation.')
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(await r.blob())
+      link.download = 'aura-' + t.id.slice(0, 8) + '.pptx'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function action(path, body) {
@@ -526,10 +540,10 @@ function TaskDetail({ task: t, mutate, rerun, saved }) {
               <Download />
               Markdown
             </a>
-            <a className="secondary" href={'/api/tasks/' + t.id + '/slides'}>
+            <button className="secondary" onClick={downloadSlides}>
               <Download />
               PowerPoint
-            </a>
+            </button>
           </>
         )}
         {(!['Running', 'Queued', 'Approval'].includes(t.status) || t.sample) && (
@@ -680,7 +694,7 @@ function App() {
     [query, setQuery] = useState(''),
     [filter, setFilter] = useState('All')
   const [days, setDays] = useState(7),
-    [examples, setExamples] = useState(localStorage.samples !== 'false')
+    [examples, setExamples] = useState(hybrid ? localStorage.samples === 'true' : localStorage.samples !== 'false')
   const [defaultModel, chooseModel] = useState(localStorage.preferred || '')
   const [error, setError] = useState('')
   const version = useRef(0)
@@ -843,9 +857,12 @@ function App() {
           <button className="avatar" aria-label="Workspace settings" onClick={() => go('Settings')}>
             AD
           </button>
+          {hybrid && <SignOut />}
         </header>
         <main>
-          {!online && <p className="notice">Connecting to the AURA server…</p>}
+          {!online && <div className="notice row">Connecting to the AURA server…
+            {hybrid && <button className="link push" onClick={disconnect}>Change key</button>}
+          </div>}
           {error && (
             <button className="error" onClick={() => setError('')}>
               {error} ×
@@ -1078,4 +1095,4 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')).render(<App />)
+createRoot(document.getElementById('root')).render(<Connection><App /></Connection>)

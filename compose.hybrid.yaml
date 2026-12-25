@@ -1,0 +1,24 @@
+services:
+  gateway:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "uvicorn", "backend.gateway:gateway", "--factory", "--host", "0.0.0.0", "--port", "8100", "--no-access-log", "--no-proxy-headers"]
+    environment:
+      AURA_ORIGIN: ${AURA_ORIGIN:?Set AURA_ORIGIN to the production Vercel origin}
+      PYTHONDONTWRITEBYTECODE: "1"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./.aura-remote/password:/run/secrets/access:ro
+    networks: [default, remote]
+  tunnel:
+    image: cloudflare/cloudflared@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "--protocol", "http2", "--url", "http://gateway:8100"]
+    depends_on: [gateway]
+    networks: [remote]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+networks:
+  remote: {}

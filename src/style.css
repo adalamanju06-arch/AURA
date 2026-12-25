@@ -1167,3 +1167,30 @@ article a {
     grid-template-columns: 1fr;
   }
 }
+.pair {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 18px;
+  background: radial-gradient(ellipse at 50% 25%, #241949, transparent 58%);
+}
+.pair form.panel {
+  width: min(100%, 425px);
+  padding: clamp(22px, 5vw, 36px);
+  gap: 21px;
+  box-shadow: 0 24px 90px #0004;
+}
+.pair .brand {
+  height: 46px;
+  padding: 0;
+}
+.pair p, .pair small {
+  color: #b0b3c8;
+  line-height: 1.6;
+}
+.pair h1 {
+  font-size: 24px;
+}
+.pair .primary {
+  height: 43px;
+}

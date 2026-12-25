@@ -20,6 +20,20 @@ Start Docker Desktop with Linux containers and start Ollama on Windows. Run thes
 
 The service binds to 127.0.0.1 on port 8000. It restarts when Docker starts unless you explicitly stop it. The container reads the existing database and exports from the project's `data` folder. Rebuilding the image preserves that folder. Ollama runs on Windows and the container reaches it through `host.docker.internal:11434`. The [health check](http://127.0.0.1:8000/health) checks the API and database. Check [model discovery](http://127.0.0.1:8000/api/models) separately.
 
+### Hybrid Vercel dashboard
+
+The optional hybrid dashboard is deployed at [aura-tan-nine.vercel.app](https://aura-tan-nine.vercel.app). It hosts the React interface on Vercel while Docker, SQLite, Ollama and Qwen stay on your laptop. The dashboard does not contain the local API key.
+
+The Cloudflare Quick Tunnel is temporary and its hostname can change after a restart. Keep Docker Desktop and Ollama running, then run this from the project folder:
+
+```powershell
+python remote.py start --origin https://aura-tan-nine.vercel.app
+```
+
+The command writes a private key to `.aura-remote/Connection.txt`. Paste that key into the hosted dashboard. The gateway accepts only that production origin and the matching key. It forwards the allowlisted API routes, adds no public host port, and does not log request content. Use `python remote.py rotate` to invalidate the current key and create a new one. Use `python remote.py stop` to stop the gateway and tunnel. `Refresh-AURA-Key.cmd` opens the current key locally.
+
+Quick Tunnels are intended for testing and development. Anyone with the complete key can use the connected workspace while the tunnel is running. Treat the key like a password and rotate it after sharing or if it may have been exposed. For a stable public deployment, use a named Cloudflare Tunnel with an access policy and add authentication to the AURA workspace.
+
 ### Native Windows alternative
 
 Stop the Docker service before using **Start-AURA.cmd**. The launcher uses Python and Node.js for setup. It installs Python dependencies on its first run and builds the frontend if missing. Stop a foreground server with Ctrl+C.
